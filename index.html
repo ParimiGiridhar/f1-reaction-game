@@ -1,0 +1,1734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Communitie Motorsports — F1 Starting Lights Reaction Game</title>
+  <style>
+    :root {
+      --bg-void: #07080b;
+      --bg-panel: #0e1015;
+      --bg-card: #151822;
+      --bg-elevated: #1b202e;
+      --border: #252b3b;
+      --border-bright: #374057;
+      --text-main: #f5f7fb;
+      --text-muted: #939bb0;
+      --f1-red: #e10600;
+      --f1-red-bright: #ff2b24;
+      --f1-red-glow: rgba(225, 6, 0, 0.78);
+      --gold: #ffd13b;
+      --green: #16d66b;
+      --amber: #f59e0b;
+      --danger: #ff4d47;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-void);
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(225, 6, 0, 0.14), transparent 52%),
+        linear-gradient(45deg, rgba(255, 255, 255, 0.015) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(255, 255, 255, 0.015) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.015) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.015) 75%);
+      background-size: 100% 100%, 16px 16px, 16px 16px, 16px 16px, 16px 16px;
+      background-position: 0 0, 0 0, 0 8px, 8px -8px, -8px 0;
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* App Shell */
+    .app-shell {
+      min-height: 100vh;
+      max-width: 1720px;
+      margin: 0 auto;
+      padding: 10px 14px 14px;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 1024px) {
+      .app-shell {
+        height: 100vh;
+        overflow: hidden;
+      }
+    }
+
+    /* Clean Letter-Only Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 14px;
+      border-radius: 12px;
+      background: rgba(14, 16, 21, 0.92);
+      border: 1px solid var(--border);
+    }
+
+    .topbar-spacer {
+      width: 112px;
+      display: none;
+    }
+
+    @media (min-width: 640px) {
+      .topbar-spacer {
+        display: block;
+      }
+    }
+
+    .brand-wordmark {
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      text-align: center;
+    }
+
+    .wordmark-communitie {
+      font-size: clamp(0.72rem, 1.2vw, 0.9rem);
+      font-weight: 800;
+      font-style: italic;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: #f5f7fb;
+    }
+
+    .wordmark-motorsports {
+      margin-top: 2px;
+      font-size: clamp(1.3rem, 2.5vw, 1.95rem);
+      font-weight: 950;
+      font-style: italic;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #ff2b24 0%, #e10600 50%, #ffffff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* 3-Column Broadcast HUD */
+    .hud-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      min-height: 0;
+    }
+
+    @media (min-width: 1024px) {
+      .hud-grid {
+        grid-template-columns: 245px 1fr 215px;
+      }
+    }
+
+    .side-panel {
+      background: rgba(14, 16, 21, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .panel-title {
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .panel-title-bar {
+      width: 4px;
+      height: 13px;
+      border-radius: 999px;
+      background: var(--f1-red);
+      display: inline-block;
+    }
+
+    /* Left Column: Timing Tower */
+    .left-tower {
+      order: 2;
+    }
+
+    @media (min-width: 1024px) {
+      .left-tower {
+        order: 1;
+      }
+    }
+
+    .p1-spotlight {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: linear-gradient(90deg, rgba(255, 209, 59, 0.16), rgba(21, 24, 34, 0.95));
+      border: 1px solid rgba(255, 209, 59, 0.45);
+      margin-bottom: 8px;
+      flex-shrink: 0;
+    }
+
+    .p1-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .p1-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--gold);
+      color: #090a0d;
+      font-weight: 900;
+      font-size: 0.75rem;
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .p1-meta {
+      min-width: 0;
+    }
+
+    .p1-label {
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .p1-driver {
+      font-size: 0.84rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .p1-time {
+      font-weight: 900;
+      font-size: 0.84rem;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .tower-cols {
+      display: grid;
+      grid-template-columns: 38px 1fr auto;
+      gap: 6px;
+      padding: 0 6px 6px;
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .tower-list {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 2px;
+    }
+
+    .tower-row {
+      display: grid;
+      grid-template-columns: 38px 1fr auto;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 8px;
+      border-radius: 9px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+    }
+
+    .tower-row.leader-row {
+      background: rgba(255, 209, 59, 0.09);
+      border-color: rgba(255, 209, 59, 0.45);
+    }
+
+    .pos-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+    }
+
+    .tower-row.leader-row .pos-pill {
+      background: var(--gold);
+      color: #090a0d;
+    }
+
+    .tower-name {
+      font-weight: 700;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tower-time {
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--green);
+    }
+
+    .tower-time.penalized {
+      color: var(--danger);
+    }
+
+    .empty-tower {
+      padding: 18px 10px;
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      line-height: 1.45;
+    }
+
+    /* Center Column: Registration + 5-Trial Bar + Maximized Gantry */
+    .center-column {
+      order: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    @media (min-width: 1024px) {
+      .center-column {
+        order: 2;
+      }
+    }
+
+    .driver-card {
+      background: rgba(14, 16, 21, 0.95);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4);
+      flex-shrink: 0;
+    }
+
+    .reg-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .reg-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--f1-red);
+      box-shadow: 0 0 8px var(--f1-red-glow);
+    }
+
+    .reg-label {
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .reg-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .reg-form {
+      display: flex;
+      flex: 1;
+      max-width: 440px;
+      gap: 8px;
+    }
+
+    .driver-input {
+      flex: 1;
+      min-width: 150px;
+      background: var(--bg-void);
+      border: 1px solid var(--border-bright);
+      border-radius: 9px;
+      padding: 8px 12px;
+      color: var(--text-main);
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      outline: none;
+    }
+
+    .driver-input:focus {
+      border-color: var(--f1-red);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 9px;
+      padding: 8px 13px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      color: var(--text-main);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-bright);
+      transition: background 0.12s ease, transform 0.08s ease;
+    }
+
+    .btn:hover {
+      background: #252c3e;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--f1-red);
+      border-color: var(--f1-red-bright);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: #c40500;
+    }
+
+    .btn-icon {
+      padding: 6px 8px;
+      font-size: 0.72rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .session-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .session-identity {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .active-driver-tag {
+      font-size: 0.92rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+
+    .trial-counter-pill {
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 209, 59, 0.45);
+      color: var(--gold);
+    }
+
+    .trial-counter-pill.done {
+      border-color: rgba(22, 214, 107, 0.45);
+      color: var(--green);
+    }
+
+    .trials-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(64px, 1fr));
+      gap: 6px;
+      flex: 1;
+      max-width: 470px;
+    }
+
+    .trial-box {
+      padding: 5px 6px;
+      border-radius: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .trial-box.current {
+      border-color: var(--gold);
+    }
+
+    .trial-box.best-trial {
+      border-color: var(--green);
+      background: rgba(22, 214, 107, 0.1);
+    }
+
+    .trial-box.jump-trial {
+      border-color: rgba(255, 77, 71, 0.65);
+      background: rgba(225, 6, 0, 0.14);
+    }
+
+    .trial-code {
+      font-size: 0.64rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .trial-box.best-trial .trial-code {
+      color: var(--green);
+    }
+
+    .trial-box.jump-trial .trial-code {
+      color: var(--danger);
+    }
+
+    .trial-val {
+      font-size: 0.72rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-main);
+      margin-top: 2px;
+    }
+
+    .trial-box.jump-trial .trial-val {
+      color: var(--danger);
+    }
+
+    .session-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .best5-box {
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 0.75rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .best5-val {
+      color: var(--green);
+      margin-left: 4px;
+    }
+
+    .summary-banner {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: linear-gradient(90deg, rgba(22, 214, 107, 0.12), rgba(21, 24, 34, 0.95));
+      border: 1px solid rgba(22, 214, 107, 0.45);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .summary-title {
+      font-size: 0.82rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+
+    .summary-sub {
+      font-size: 0.74rem;
+      color: var(--green);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+
+    .summary-breakdown {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+
+    /* Maximized Starting Lights Arena */
+    .arena {
+      flex: 1;
+      min-height: 360px;
+      background: linear-gradient(180deg, #10131b 0%, #090b10 100%);
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      position: relative;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65);
+      transition: border-color 0.12s ease;
+    }
+
+    .arena:hover {
+      border-color: var(--border-bright);
+    }
+
+    .arena.go-state {
+      border-color: rgba(22, 214, 107, 0.7);
+    }
+
+    .arena.jump-state {
+      animation: jumpPulse 0.35s ease-in-out 2;
+      border-color: var(--f1-red);
+    }
+
+    @keyframes jumpPulse {
+      0%, 100% { box-shadow: 0 0 0 rgba(225, 6, 0, 0); }
+      50% { box-shadow: 0 0 36px rgba(225, 6, 0, 0.65); }
+    }
+
+    .gantry-stage {
+      width: 100%;
+      max-width: 920px;
+      margin: auto 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .gantry-beam {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #161a24 0%, #374057 50%, #161a24 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .gantry-plate {
+      padding: 3px 14px 4px;
+      border-radius: 0 0 8px 8px;
+      background: #07080c;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .pods-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: clamp(8px, 2vw, 24px);
+    }
+
+    .light-pod {
+      background: #06070a;
+      border: 2px solid #222838;
+      border-radius: 18px;
+      padding: clamp(8px, 1.5vw, 16px) clamp(4px, 1vw, 10px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(8px, 1.4vw, 16px);
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.9), 0 12px 24px rgba(0, 0, 0, 0.5);
+    }
+
+    .pod-cap {
+      width: 68%;
+      height: 4px;
+      border-radius: 999px;
+      background: #222838;
+    }
+
+    .lamp {
+      width: clamp(42px, 6.2vw, 96px);
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      position: relative;
+      background: radial-gradient(circle at 35% 30%, #2a2f3d 0%, #12151d 70%, #090b0f 100%);
+      border: 2px solid #1e2433;
+      box-shadow: inset 0 3px 7px rgba(0, 0, 0, 0.88);
+      transition: background 0.03s ease, box-shadow 0.03s ease, border-color 0.03s ease;
+    }
+
+    .lamp.top-lamp {
+      opacity: 0.45;
+    }
+
+    .lamp.lit-red {
+      background: radial-gradient(circle at 38% 32%, #ff948e 0%, #ff1e1e 45%, #c80000 85%, #7c0000 100%);
+      border-color: #ff6961;
+      box-shadow:
+        0 0 20px var(--f1-red-glow),
+        0 0 44px rgba(225, 6, 0, 0.72),
+        inset 0 0 10px rgba(255, 255, 255, 0.55);
+    }
+
+    /* Timer & Status Readout */
+    .readout-area {
+      width: 100%;
+      text-align: center;
+      padding-top: 8px;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(27, 32, 46, 0.9);
+      border: 1px solid var(--border-bright);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .status-indicator {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .timer-readout {
+      margin-top: 6px;
+      font-size: clamp(2.1rem, 5vw, 4rem);
+      font-weight: 950;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+      color: #ffffff;
+    }
+
+    .timer-readout.go-text {
+      color: var(--green);
+    }
+
+    .timer-readout.jump-text {
+      color: var(--danger);
+      text-transform: uppercase;
+    }
+
+    .prompt-text {
+      margin-top: 6px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      min-height: 22px;
+    }
+
+    .kbd-key {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 5px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-bright);
+      color: var(--text-main);
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    .arena-footer {
+      width: 100%;
+      padding-top: 8px;
+      margin-top: 8px;
+      border-top: 1px solid rgba(37, 43, 59, 0.75);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Right Column: Benchmarks & Audio */
+    .right-benchmarks {
+      order: 3;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .bench-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .bench-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 0.76rem;
+    }
+
+    .bench-tier {
+      font-weight: 800;
+    }
+
+    .bench-range {
+      font-size: 0.7rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+    }
+
+    .mini-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .mini-stat-card {
+      padding: 8px;
+      border-radius: 9px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+    }
+
+    .mini-stat-label {
+      font-size: 0.62rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .mini-stat-val {
+      margin-top: 3px;
+      font-size: 0.84rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+    }
+
+    .confirm-box {
+      margin-bottom: 8px;
+      padding: 8px;
+      border-radius: 9px;
+      background: rgba(225, 6, 0, 0.14);
+      border: 1px solid rgba(225, 6, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.74rem;
+      flex-shrink: 0;
+    }
+
+    .confirm-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .confirm-actions .btn {
+      flex: 1;
+      padding: 5px 8px;
+      font-size: 0.7rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 1. Clean Letter-Only Header -->
+    <header class="topbar">
+      <div class="topbar-spacer" aria-hidden="true"></div>
+
+      <div class="brand-wordmark" aria-label="Communitie Motorsports">
+        <span class="wordmark-communitie">COMMUNITIE</span>
+        <span class="wordmark-motorsports">MOTORSPORTS</span>
+      </div>
+
+      <button id="btn-header-new-driver" type="button" class="btn">
+        New Driver
+      </button>
+    </header>
+
+    <!-- 2. Full-Viewport 3-Column Broadcast HUD -->
+    <main class="hud-grid">
+      <!-- Left Column (245px): Timing Tower -->
+      <aside class="side-panel left-tower" aria-label="Timing Tower Standings">
+        <div class="panel-header">
+          <span class="panel-title">
+            <span class="panel-title-bar"></span>
+            Timing Tower
+          </span>
+          <button id="btn-clear-tower" type="button" class="btn btn-icon" title="Reset Timing Tower">
+            Clear
+          </button>
+        </div>
+
+        <div id="clear-confirm-box" class="confirm-box hidden">
+          <span>Clear all saved 5-trial standings?</span>
+          <div class="confirm-actions">
+            <button id="btn-confirm-clear" type="button" class="btn btn-primary">Confirm</button>
+            <button id="btn-cancel-clear" type="button" class="btn">Cancel</button>
+          </div>
+        </div>
+
+        <div class="p1-spotlight" aria-live="polite">
+          <div class="p1-left">
+            <div class="p1-badge">P1</div>
+            <div class="p1-meta">
+              <div class="p1-label">Pole / Leader</div>
+              <div id="p1-leader-name" class="p1-driver">No Driver Yet</div>
+            </div>
+          </div>
+          <div id="p1-leader-time" class="p1-time">--</div>
+        </div>
+
+        <div class="tower-cols">
+          <span>POS</span>
+          <span>DRIVER</span>
+          <span>BEST-5</span>
+        </div>
+
+        <div id="tower-list" class="tower-list"></div>
+      </aside>
+
+      <!-- Center Column (1fr): Driver Registration + 5-Trial Bar + Maximized Gantry -->
+      <section class="center-column" aria-label="Starting Lights Arena">
+        <div class="driver-card">
+          <!-- Driver Registration Form -->
+          <div id="registration-view" class="reg-row">
+            <div class="reg-title-group">
+              <span class="live-dot"></span>
+              <span class="reg-label">Driver Entry</span>
+              <span class="reg-sub">5 Trials • Best of 5</span>
+            </div>
+
+            <form id="driver-form" class="reg-form">
+              <input
+                id="driver-input"
+                type="text"
+                maxlength="18"
+                autocomplete="off"
+                placeholder="Enter Driver Name..."
+                required
+              />
+              <button type="submit" class="btn btn-primary">Start 5 Trials</button>
+            </form>
+          </div>
+
+          <!-- Active 5-Trial Telemetry Bar -->
+          <div id="session-view" class="session-bar hidden">
+            <div class="session-identity">
+              <span id="active-driver-name" class="active-driver-tag">DRIVER</span>
+              <span id="trial-badge" class="trial-counter-pill">TRIAL 1 / 5</span>
+            </div>
+
+            <div id="trials-grid" class="trials-grid" aria-label="Trials 1 to 5"></div>
+
+            <div class="session-right">
+              <div class="best5-box">
+                <span>BEST-5:</span>
+                <span id="hud-best5" class="best5-val">--</span>
+              </div>
+              <button id="btn-switch-driver" type="button" class="btn">Switch</button>
+            </div>
+          </div>
+
+          <!-- End-of-5-Trials Summary Banner -->
+          <div id="summary-banner" class="summary-banner hidden">
+            <div>
+              <div id="summary-heading" class="summary-title">5 TRIALS COMPLETE</div>
+              <div id="summary-best" class="summary-sub">Best of 5: --</div>
+              <div id="summary-all-trials" class="summary-breakdown"></div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button id="btn-next-driver" type="button" class="btn btn-primary">Next Driver</button>
+              <button id="btn-retry-5" type="button" class="btn">Retry 5</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Maximized 5-Pod FIA Gantry -->
+        <div id="arena" class="arena" role="button" tabindex="0" aria-label="React on Lights Out using tap or Spacebar">
+          <div class="gantry-stage">
+            <div class="gantry-beam"></div>
+            <div class="gantry-plate">COMMUNITIE MOTORSPORTS • 5-POD START GANTRY</div>
+
+            <div class="pods-row" id="pods-container"></div>
+          </div>
+
+          <div class="readout-area">
+            <div class="status-chip">
+              <span id="status-dot" class="status-indicator"></span>
+              <span id="status-text">REGISTER DRIVER TO BEGIN</span>
+            </div>
+
+            <div id="timer-display" class="timer-readout">0.000s</div>
+
+            <div id="prompt-display" class="prompt-text">
+              Enter a driver name above to start a 5-trial session.
+            </div>
+          </div>
+
+          <div class="arena-footer">
+            <span>SEQUENCE: 1.00s / POD • HOLD: 0.20s–3.00s</span>
+            <span id="ecu-status">ECU HOLD: --</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column (215px): Benchmarks & Audio Toggle -->
+      <aside class="side-panel right-benchmarks" aria-label="Reaction Time Benchmarks">
+        <div>
+          <div class="panel-header">
+            <span class="panel-title">
+              <span class="panel-title-bar"></span>
+              Benchmarks
+            </span>
+            <button id="btn-audio-toggle" type="button" class="btn btn-icon" aria-pressed="false" title="Toggle Audio">
+              Audio: ON
+            </button>
+          </div>
+
+          <div class="bench-list">
+            <div class="bench-row">
+              <span class="bench-tier" style="color:#c084fc;">Pole Reflex</span>
+              <span class="bench-range">&lt; 0.150s</span>
+            </div>
+            <div class="bench-row">
+              <span class="bench-tier" style="color:#16d66b;">Front Row</span>
+              <span class="bench-range">&lt; 0.200s</span>
+            </div>
+            <div class="bench-row">
+              <span class="bench-tier" style="color:#38bdf8;">Q3 Pace</span>
+              <span class="bench-range">&lt; 0.260s</span>
+            </div>
+            <div class="bench-row">
+              <span class="bench-tier" style="color:#f59e0b;">Midfield</span>
+              <span class="bench-range">&lt; 0.350s</span>
+            </div>
+            <div class="bench-row">
+              <span class="bench-tier" style="color:#ff4d47;">Jump Start</span>
+              <span class="bench-range">+10.000s</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mini-stats">
+          <div class="mini-stat-card">
+            <div class="mini-stat-label">Last Trial</div>
+            <div id="stat-last-trial" class="mini-stat-val">--</div>
+          </div>
+          <div class="mini-stat-card">
+            <div class="mini-stat-label">Clean Avg</div>
+            <div id="stat-clean-avg" class="mini-stat-val">--</div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'communitie_motorsports_f1_bo5_tower_v2';
+      const TOTAL_TRIALS = 5;
+      const JUMP_PENALTY_MS = 10000; // +10.000s penalty for jump starts
+
+      const PHASE = {
+        NEEDS_DRIVER: 'NEEDS_DRIVER',
+        READY: 'READY',
+        SEQUENCE: 'SEQUENCE',
+        HOLDING: 'HOLDING',
+        LIGHTS_OUT: 'LIGHTS_OUT',
+        TRIAL_LOGGED: 'TRIAL_LOGGED',
+        SESSION_DONE: 'SESSION_DONE'
+      };
+
+      // Build 5 pods x 4 lamps (top 2 stay dark, bottom 2 illuminate red)
+      const podsContainer = document.getElementById('pods-container');
+      const bottomLampsByPod = [[], [], [], [], []];
+
+      for (let podIdx = 0; podIdx < 5; podIdx++) {
+        const podEl = document.createElement('div');
+        podEl.className = 'light-pod';
+
+        const capEl = document.createElement('div');
+        capEl.className = 'pod-cap';
+        podEl.appendChild(capEl);
+
+        for (let lampIdx = 0; lampIdx < 4; lampIdx++) {
+          const lampEl = document.createElement('div');
+          lampEl.className = lampIdx < 2 ? 'lamp top-lamp' : 'lamp';
+          lampEl.setAttribute('aria-hidden', 'true');
+          podEl.appendChild(lampEl);
+
+          if (lampIdx >= 2) {
+            bottomLampsByPod[podIdx].push(lampEl);
+          }
+        }
+
+        podsContainer.appendChild(podEl);
+      }
+
+      // DOM References
+      const arenaEl = document.getElementById('arena');
+      const registrationView = document.getElementById('registration-view');
+      const driverForm = document.getElementById('driver-form');
+      const driverInput = document.getElementById('driver-input');
+      const sessionView = document.getElementById('session-view');
+      const activeDriverNameEl = document.getElementById('active-driver-name');
+      const trialBadgeEl = document.getElementById('trial-badge');
+      const trialsGridEl = document.getElementById('trials-grid');
+      const hudBest5El = document.getElementById('hud-best5');
+      const summaryBannerEl = document.getElementById('summary-banner');
+      const summaryHeadingEl = document.getElementById('summary-heading');
+      const summaryBestEl = document.getElementById('summary-best');
+      const summaryAllTrialsEl = document.getElementById('summary-all-trials');
+
+      const statusDotEl = document.getElementById('status-dot');
+      const statusTextEl = document.getElementById('status-text');
+      const timerDisplayEl = document.getElementById('timer-display');
+      const promptDisplayEl = document.getElementById('prompt-display');
+      const ecuStatusEl = document.getElementById('ecu-status');
+
+      const p1LeaderNameEl = document.getElementById('p1-leader-name');
+      const p1LeaderTimeEl = document.getElementById('p1-leader-time');
+      const towerListEl = document.getElementById('tower-list');
+      const statLastTrialEl = document.getElementById('stat-last-trial');
+      const statCleanAvgEl = document.getElementById('stat-clean-avg');
+
+      const btnAudioToggle = document.getElementById('btn-audio-toggle');
+      const btnHeaderNewDriver = document.getElementById('btn-header-new-driver');
+      const btnSwitchDriver = document.getElementById('btn-switch-driver');
+      const btnNextDriver = document.getElementById('btn-next-driver');
+      const btnRetry5 = document.getElementById('btn-retry-5');
+      const btnClearTower = document.getElementById('btn-clear-tower');
+      const clearConfirmBox = document.getElementById('clear-confirm-box');
+      const btnConfirmClear = document.getElementById('btn-confirm-clear');
+      const btnCancelClear = document.getElementById('btn-cancel-clear');
+
+      // Application State
+      let phase = PHASE.NEEDS_DRIVER;
+      let driverName = '';
+      // Trial entry: { trial: 1..5, rawMs: number|null, scoredMs: number, jumpStart: boolean }
+      let trials = [];
+      let standings = [];
+      let scheduledTimers = [];
+      let lightsOutPerfTime = 0;
+      let holdDurationMs = 0;
+      let inputGuardUntil = 0;
+      let audioEnabled = true;
+      let audioCtx = null;
+
+      // Web Audio Synthesizer
+      function getAudioContext() {
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+          }
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+        } catch (_) {}
+        return audioCtx;
+      }
+
+      function playTone(freq, durationSec, type = 'triangle', peakGain = 0.2) {
+        if (!audioEnabled) return;
+        try {
+          const ctx = getAudioContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(peakGain, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + durationSec + 0.01);
+        } catch (_) {}
+      }
+
+      function playPodBeep(podNumber) {
+        playTone(420 + podNumber * 35, 0.14, 'triangle', 0.2);
+      }
+
+      function playLightsOutTone() {
+        playTone(880, 0.14, 'sine', 0.22);
+      }
+
+      function playJumpStartPenaltyTone() {
+        playTone(145, 0.45, 'sawtooth', 0.24);
+      }
+
+      // Timer & Gantry Helpers
+      function clearScheduledTimers() {
+        scheduledTimers.forEach((id) => clearTimeout(id));
+        scheduledTimers = [];
+      }
+
+      function setLitPodsCount(count) {
+        for (let p = 0; p < 5; p++) {
+          const isLit = p < count;
+          bottomLampsByPod[p].forEach((lamp) => {
+            lamp.classList.toggle('lit-red', isLit);
+          });
+        }
+      }
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, (ch) => ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;'
+        }[ch]));
+      }
+
+      function formatSec(ms) {
+        return `${(ms / 1000).toFixed(3)}s`;
+      }
+
+      function getBestOfFiveMs() {
+        if (!trials.length) return null;
+        return Math.min(...trials.map((t) => t.scoredMs));
+      }
+
+      function getCleanBestMs() {
+        const clean = trials.filter((t) => !t.jumpStart && typeof t.rawMs === 'number');
+        if (!clean.length) return null;
+        return Math.min(...clean.map((t) => t.rawMs));
+      }
+
+      // Standings Persistence (Ascending by Lowest Best-of-5 Time)
+      function loadStandings() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            standings = [];
+            return;
+          }
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            standings = parsed.filter(
+              (item) => item && typeof item.driver === 'string' && typeof item.bestMs === 'number'
+            );
+            standings.sort((a, b) => a.bestMs - b.bestMs);
+          }
+        } catch (_) {
+          standings = [];
+        }
+      }
+
+      function saveStandings() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(standings.slice(0, 50)));
+        } catch (_) {}
+      }
+
+      function recordStandingForDriver(name, bestMs, breakdown) {
+        const idx = standings.findIndex((s) => s.driver.toLowerCase() === name.toLowerCase());
+        const entry = {
+          driver: name,
+          bestMs,
+          breakdown,
+          updatedAt: Date.now()
+        };
+
+        if (idx >= 0) {
+          if (bestMs < standings[idx].bestMs) {
+            standings[idx] = entry;
+          }
+        } else {
+          standings.push(entry);
+        }
+
+        standings.sort((a, b) => a.bestMs - b.bestMs);
+        saveStandings();
+        renderStandings();
+      }
+
+      function renderStandings() {
+        if (!standings.length) {
+          p1LeaderNameEl.textContent = 'No Driver Yet';
+          p1LeaderTimeEl.textContent = '--';
+          towerListEl.innerHTML = `
+            <div class="empty-tower">
+              No 5-trial scores logged yet.<br />
+              Lowest Best-of-5 time takes P1.
+            </div>
+          `;
+          return;
+        }
+
+        const p1 = standings[0];
+        p1LeaderNameEl.textContent = p1.driver;
+        p1LeaderTimeEl.textContent = formatSec(p1.bestMs);
+
+        towerListEl.innerHTML = standings.map((row, index) => {
+          const pos = index + 1;
+          const isLeader = pos === 1;
+          const isPenalized = row.bestMs >= JUMP_PENALTY_MS;
+
+          return `
+            <div class="tower-row ${isLeader ? 'leader-row' : ''}" title="${escapeHtml(row.breakdown || '')}">
+              <span class="pos-pill">P${pos}</span>
+              <span class="tower-name">${escapeHtml(row.driver)}</span>
+              <span class="tower-time ${isPenalized ? 'penalized' : ''}">${formatSec(row.bestMs)}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Trial Slots & Telemetry UI
+      function renderTrialsUI() {
+        const bestMs = getBestOfFiveMs();
+        const activeTrialIdx = trials.length;
+
+        if (trials.length < TOTAL_TRIALS) {
+          trialBadgeEl.textContent = `TRIAL ${trials.length + 1} / ${TOTAL_TRIALS}`;
+          trialBadgeEl.className = 'trial-counter-pill';
+        } else {
+          trialBadgeEl.textContent = '5 / 5 COMPLETE';
+          trialBadgeEl.className = 'trial-counter-pill done';
+        }
+
+        const cells = [];
+        for (let i = 0; i < TOTAL_TRIALS; i++) {
+          const item = trials[i];
+          const isCurrent = i === activeTrialIdx && phase !== PHASE.SESSION_DONE;
+
+          if (item) {
+            const isBest = bestMs !== null && item.scoredMs === bestMs;
+            if (item.jumpStart) {
+              cells.push(`
+                <div class="trial-box jump-trial ${isBest ? 'best-trial' : ''}" title="Jump Start +10.000s penalty">
+                  <div class="trial-code">T${i + 1}${isBest ? ' ★' : ''}</div>
+                  <div class="trial-val">+10.000s</div>
+                </div>
+              `);
+            } else {
+              cells.push(`
+                <div class="trial-box ${isBest ? 'best-trial' : ''}">
+                  <div class="trial-code">T${i + 1}${isBest ? ' ★' : ''}</div>
+                  <div class="trial-val">${formatSec(item.rawMs)}</div>
+                </div>
+              `);
+            }
+          } else if (isCurrent) {
+            cells.push(`
+              <div class="trial-box current">
+                <div class="trial-code">T${i + 1}</div>
+                <div class="trial-val">NEXT</div>
+              </div>
+            `);
+          } else {
+            cells.push(`
+              <div class="trial-box">
+                <div class="trial-code">T${i + 1}</div>
+                <div class="trial-val">--</div>
+              </div>
+            `);
+          }
+        }
+        trialsGridEl.innerHTML = cells.join('');
+
+        if (bestMs !== null) {
+          hudBest5El.textContent = formatSec(bestMs);
+          const bestEntry = trials.find((t) => t.scoredMs === bestMs);
+          hudBest5El.style.color = bestEntry && bestEntry.jumpStart ? 'var(--danger)' : 'var(--green)';
+        } else {
+          hudBest5El.textContent = '--';
+          hudBest5El.style.color = 'var(--green)';
+        }
+
+        if (trials.length > 0) {
+          const last = trials[trials.length - 1];
+          statLastTrialEl.textContent = last.jumpStart ? '+10.000s' : formatSec(last.rawMs);
+          statLastTrialEl.style.color = last.jumpStart ? 'var(--danger)' : '#ffffff';
+        } else {
+          statLastTrialEl.textContent = '--';
+          statLastTrialEl.style.color = '#ffffff';
+        }
+
+        const cleanTrials = trials.filter((t) => !t.jumpStart && typeof t.rawMs === 'number');
+        if (cleanTrials.length > 0) {
+          const avgMs = Math.round(cleanTrials.reduce((sum, t) => sum + t.rawMs, 0) / cleanTrials.length);
+          statCleanAvgEl.textContent = formatSec(avgMs);
+        } else {
+          statCleanAvgEl.textContent = '--';
+        }
+      }
+
+      // Session Transitions
+      function openDriverRegistration() {
+        clearScheduledTimers();
+        setLitPodsCount(0);
+        arenaEl.classList.remove('go-state', 'jump-state');
+
+        phase = PHASE.NEEDS_DRIVER;
+        driverName = '';
+        trials = [];
+
+        registrationView.classList.remove('hidden');
+        sessionView.classList.add('hidden');
+        summaryBannerEl.classList.add('hidden');
+
+        statusDotEl.style.background = 'var(--gold)';
+        statusTextEl.textContent = 'DRIVER REGISTRATION REQUIRED';
+        timerDisplayEl.className = 'timer-readout';
+        timerDisplayEl.textContent = 'ENTER DRIVER';
+        promptDisplayEl.textContent = 'Enter a driver name above to begin 5 official trials.';
+        ecuStatusEl.textContent = 'ECU HOLD: --';
+
+        renderTrialsUI();
+        driverInput.value = '';
+        setTimeout(() => driverInput.focus(), 30);
+      }
+
+      function beginDriverSession(rawName) {
+        const cleaned = rawName.trim().toUpperCase();
+        if (!cleaned) {
+          driverInput.focus();
+          return;
+        }
+
+        clearScheduledTimers();
+        setLitPodsCount(0);
+        arenaEl.classList.remove('go-state', 'jump-state');
+
+        phase = PHASE.READY;
+        driverName = cleaned;
+        trials = [];
+
+        registrationView.classList.add('hidden');
+        sessionView.classList.remove('hidden');
+        summaryBannerEl.classList.add('hidden');
+
+        activeDriverNameEl.textContent = driverName;
+        statusDotEl.style.background = 'var(--green)';
+        statusTextEl.textContent = `${driverName} • TRIAL 1 OF 5 READY`;
+        timerDisplayEl.className = 'timer-readout';
+        timerDisplayEl.textContent = '0.000s';
+        promptDisplayEl.innerHTML = `Tap the gantry or press <span class="kbd-key">SPACE</span> to start Trial 1.`;
+        ecuStatusEl.textContent = 'ECU HOLD: ARMED';
+
+        renderTrialsUI();
+      }
+
+      function startTrialCountdown() {
+        if (phase !== PHASE.READY && phase !== PHASE.TRIAL_LOGGED) return;
+        if (trials.length >= TOTAL_TRIALS) return;
+
+        getAudioContext();
+        clearScheduledTimers();
+        setLitPodsCount(0);
+        arenaEl.classList.remove('go-state', 'jump-state');
+
+        phase = PHASE.SEQUENCE;
+        const currentTrialNum = trials.length + 1;
+
+        statusDotEl.style.background = 'var(--f1-red)';
+        statusTextEl.textContent = `TRIAL ${currentTrialNum} OF ${TOTAL_TRIALS} • LIGHTS INCOMING`;
+        timerDisplayEl.className = 'timer-readout';
+        timerDisplayEl.textContent = 'HOLD...';
+        promptDisplayEl.textContent = 'Do not move until all 5 red pods extinguish.';
+        ecuStatusEl.textContent = 'ECU HOLD: SEQUENCE';
+
+        for (let pod = 1; pod <= 5; pod++) {
+          const tId = setTimeout(() => {
+            if (phase !== PHASE.SEQUENCE) return;
+            setLitPodsCount(pod);
+            playPodBeep(pod);
+
+            if (pod === 5) {
+              phase = PHASE.HOLDING;
+              statusTextEl.textContent = `TRIAL ${currentTrialNum} OF ${TOTAL_TRIALS} • STANDBY`;
+              holdDurationMs = Math.round(200 + Math.random() * 2800);
+
+              const hId = setTimeout(() => {
+                if (phase !== PHASE.HOLDING) return;
+                triggerLightsOut();
+              }, holdDurationMs);
+              scheduledTimers.push(hId);
+            }
+          }, pod * 1000);
+          scheduledTimers.push(tId);
+        }
+      }
+
+      function triggerLightsOut() {
+        setLitPodsCount(0);
+        phase = PHASE.LIGHTS_OUT;
+        lightsOutPerfTime = performance.now();
+
+        arenaEl.classList.add('go-state');
+        statusDotEl.style.background = 'var(--green)';
+        statusTextEl.textContent = 'LIGHTS OUT • REACT NOW!';
+        timerDisplayEl.className = 'timer-readout go-text';
+        timerDisplayEl.textContent = 'GO!';
+        promptDisplayEl.innerHTML = `Tap now or press <span class="kbd-key">SPACE</span>!`;
+        playLightsOutTone();
+      }
+
+      function handleJumpStart() {
+        clearScheduledTimers();
+        setLitPodsCount(5);
+        inputGuardUntil = performance.now() + 350;
+        arenaEl.classList.remove('go-state');
+        arenaEl.classList.add('jump-state');
+        playJumpStartPenaltyTone();
+
+        const trialNum = trials.length + 1;
+        trials.push({
+          trial: trialNum,
+          rawMs: null,
+          scoredMs: JUMP_PENALTY_MS,
+          jumpStart: true
+        });
+
+        ecuStatusEl.textContent = 'ECU HOLD: JUMP START (+10.000s)';
+        renderTrialsUI();
+
+        if (trials.length >= TOTAL_TRIALS) {
+          finishFiveTrials(true);
+        } else {
+          phase = PHASE.TRIAL_LOGGED;
+          statusDotEl.style.background = 'var(--danger)';
+          statusTextEl.textContent = `TRIAL ${trialNum} JUMP START • +10.000s PENALTY`;
+          timerDisplayEl.className = 'timer-readout jump-text';
+          timerDisplayEl.textContent = 'JUMP START!';
+          promptDisplayEl.innerHTML = `+10.000s penalty logged. Tap or press <span class="kbd-key">SPACE</span> for Trial ${trialNum + 1}.`;
+        }
+      }
+
+      function handleReactionCapture(reactionMs) {
+        clearScheduledTimers();
+        inputGuardUntil = performance.now() + 300;
+        arenaEl.classList.remove('go-state', 'jump-state');
+
+        const roundedMs = Math.max(1, Math.round(reactionMs));
+        const trialNum = trials.length + 1;
+
+        trials.push({
+          trial: trialNum,
+          rawMs: roundedMs,
+          scoredMs: roundedMs,
+          jumpStart: false
+        });
+
+        playTone(roundedMs < 200 ? 1120 : 760, 0.1, 'triangle', 0.16);
+        ecuStatusEl.textContent = `ECU HOLD: ${(holdDurationMs / 1000).toFixed(2)}s`;
+        renderTrialsUI();
+
+        if (trials.length >= TOTAL_TRIALS) {
+          finishFiveTrials(false, roundedMs);
+        } else {
+          phase = PHASE.TRIAL_LOGGED;
+          statusDotEl.style.background = 'var(--green)';
+          statusTextEl.textContent = `TRIAL ${trialNum} OF ${TOTAL_TRIALS} LOGGED`;
+          timerDisplayEl.className = 'timer-readout';
+          timerDisplayEl.textContent = formatSec(roundedMs);
+          promptDisplayEl.innerHTML = `Logged ${formatSec(roundedMs)}. Tap or press <span class="kbd-key">SPACE</span> for Trial ${trialNum + 1}.`;
+        }
+      }
+
+      function finishFiveTrials(endedOnJump, lastReactionMs = 0) {
+        phase = PHASE.SESSION_DONE;
+        const bestMs = getBestOfFiveMs();
+        const cleanBestMs = getCleanBestMs();
+        const breakdown = trials
+          .map((t) => (t.jumpStart ? `T${t.trial}: +10.000s` : `T${t.trial}: ${formatSec(t.rawMs)}`))
+          .join(' | ');
+
+        if (endedOnJump) {
+          statusDotEl.style.background = 'var(--danger)';
+          statusTextEl.textContent = 'TRIAL 5 JUMP START • SESSION COMPLETE';
+          timerDisplayEl.className = 'timer-readout jump-text';
+          timerDisplayEl.textContent = 'JUMP START!';
+        } else {
+          statusDotEl.style.background = 'var(--green)';
+          statusTextEl.textContent = '5 TRIALS COMPLETE • SCORE RECORDED';
+          timerDisplayEl.className = 'timer-readout';
+          timerDisplayEl.textContent = formatSec(lastReactionMs);
+        }
+
+        const cleanSuffix = cleanBestMs !== null && cleanBestMs !== bestMs
+          ? ` (Clean Best: ${formatSec(cleanBestMs)})`
+          : '';
+
+        promptDisplayEl.textContent = `${driverName} Best of 5: ${formatSec(bestMs)}${cleanSuffix}`;
+        summaryHeadingEl.textContent = `${driverName} — 5 TRIALS COMPLETE`;
+        summaryBestEl.textContent = `Best of 5: ${formatSec(bestMs)}${cleanSuffix}`;
+        summaryAllTrialsEl.textContent = breakdown;
+        summaryBannerEl.classList.remove('hidden');
+
+        recordStandingForDriver(driverName, bestMs, breakdown);
+      }
+
+      // Unified Input Handling
+      function handleArenaInput() {
+        const now = performance.now();
+        if (now < inputGuardUntil) return;
+
+        if (phase === PHASE.NEEDS_DRIVER) {
+          driverInput.focus();
+          return;
+        }
+        if (phase === PHASE.READY || phase === PHASE.TRIAL_LOGGED) {
+          startTrialCountdown();
+        } else if (phase === PHASE.SEQUENCE || phase === PHASE.HOLDING) {
+          handleJumpStart();
+        } else if (phase === PHASE.LIGHTS_OUT) {
+          handleReactionCapture(now - lightsOutPerfTime);
+        }
+      }
+
+      driverForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        beginDriverSession(driverInput.value);
+      });
+
+      arenaEl.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        e.preventDefault();
+        handleArenaInput();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (document.activeElement === driverInput) return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          if (e.repeat) return;
+          handleArenaInput();
+        }
+      });
+
+      btnAudioToggle.addEventListener('click', () => {
+        audioEnabled = !audioEnabled;
+        btnAudioToggle.textContent = audioEnabled ? 'Audio: ON' : 'Audio: OFF';
+        btnAudioToggle.setAttribute('aria-pressed', String(!audioEnabled));
+        if (audioEnabled) {
+          getAudioContext();
+          playTone(660, 0.08, 'sine', 0.14);
+        }
+      });
+
+      btnHeaderNewDriver.addEventListener('click', openDriverRegistration);
+      btnSwitchDriver.addEventListener('click', openDriverRegistration);
+      btnNextDriver.addEventListener('click', openDriverRegistration);
+
+      btnRetry5.addEventListener('click', () => {
+        if (driverName) {
+          beginDriverSession(driverName);
+        } else {
+          openDriverRegistration();
+        }
+      });
+
+      btnClearTower.addEventListener('click', () => {
+        clearConfirmBox.classList.remove('hidden');
+      });
+
+      btnCancelClear.addEventListener('click', () => {
+        clearConfirmBox.classList.add('hidden');
+      });
+
+      btnConfirmClear.addEventListener('click', () => {
+        standings = [];
+        saveStandings();
+        renderStandings();
+        clearConfirmBox.classList.add('hidden');
+      });
+
+      // Initialize
+      loadStandings();
+      renderStandings();
+      openDriverRegistration();
+    })();
+  </script>
+</body>
+</html>
